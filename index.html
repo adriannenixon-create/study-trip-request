@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Study Trip Request — EduTrips</title>
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body, #root { height: 100%; }
+  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: #f2f5fa; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #dee3ed; border-radius: 3px; }
+
+  /* Layout */
+  .layout { display: flex; height: 100vh; overflow: hidden; }
+
+  /* Sidebar */
+  .sidebar { width: 240px; min-width: 240px; background: #1a2138; display: flex; flex-direction: column; overflow: hidden; }
+  .sidebar-header { background: #141a2e; padding: 17px 18px; display: flex; align-items: center; gap: 8px; min-height: 70px; }
+  .sidebar-logo { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+  .sidebar-brand { display: flex; flex-direction: column; }
+  .sidebar-brand-name { font-size: 17px; font-weight: 700; color: #fff; line-height: 1.2; }
+  .sidebar-brand-sub { font-size: 10px; color: #8c99b8; line-height: 1.2; }
+  .sidebar-nav { flex: 1; padding: 12px 0; }
+  .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 22px; cursor: pointer; position: relative; transition: background 0.15s; }
+  .nav-item:hover { background: rgba(255,255,255,0.05); }
+  .nav-item.active { background: #2959de; }
+  .nav-item.active::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: #0fb89c; border-radius: 0 2px 2px 0; }
+  .nav-icon { font-size: 15px; width: 20px; text-align: center; }
+  .nav-label { font-size: 13px; color: #949eb8; }
+  .nav-item.active .nav-label { color: #fff; font-weight: 600; }
+  .sidebar-footer { background: #121729; padding: 18px 16px; display: flex; align-items: center; gap: 12px; }
+  .sidebar-avatar { width: 40px; height: 40px; border-radius: 50%; background: #2959de; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; flex-shrink: 0; }
+  .sidebar-user-name { font-size: 13px; font-weight: 600; color: #fff; }
+  .sidebar-user-role { font-size: 11px; color: #8c99b8; }
+
+  /* Main content */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+
+  /* Top bar */
+  .topbar { background: #fff; height: 64px; padding: 0 28px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,0.05); flex-shrink: 0; }
+  .topbar-left {}
+  .topbar-title { font-size: 20px; font-weight: 700; color: #1a1c24; }
+  .topbar-breadcrumb { font-size: 11px; color: #99a1b2; margin-top: 2px; }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .draft-badge { background: #e0ebff; color: #2959de; font-size: 11px; font-weight: 500; padding: 4px 12px; border-radius: 20px; display: flex; align-items: center; gap: 4px; }
+  .draft-dot { color: #2959de; font-size: 8px; }
+  .icon-btn { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #f2f5fa; border: none; cursor: pointer; font-size: 14px; }
+  .user-avatar { width: 34px; height: 34px; border-radius: 50%; background: #2959de; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #fff; }
+
+  /* Step bar */
+  .stepbar { background: #fff; border-bottom: 1px solid #dee3ed; padding: 0 0; display: flex; align-items: center; justify-content: center; height: 56px; flex-shrink: 0; gap: 0; }
+  .step-item { display: flex; flex-direction: column; align-items: center; position: relative; }
+  .step-connector { height: 2px; width: 80px; background: #dee3ed; margin-top: -8px; }
+  .step-circle { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; flex-shrink: 0; }
+  .step-circle.active { background: #2959de; color: #fff; }
+  .step-circle.inactive { background: #dee3ed; color: #99a1b2; }
+  .step-label { font-size: 10px; margin-top: 4px; white-space: nowrap; text-align: center; width: 120px; }
+  .step-label.active { color: #2959de; font-weight: 600; }
+  .step-label.inactive { color: #99a1b2; }
+  .step-row { display: flex; align-items: center; }
+
+  /* Scroll area */
+  .scroll-area { flex: 1; overflow-y: auto; padding: 20px 24px 100px; }
+
+  /* Cards */
+  .card { background: #fff; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); padding: 20px; margin-bottom: 16px; overflow: hidden; }
+  .card-title { font-size: 15px; font-weight: 600; color: #1a1c24; display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .required-badge { background: #fff5e0; color: #faa61a; font-size: 10px; font-weight: 500; padding: 3px 10px; border-radius: 20px; }
+
+  /* Form grid */
+  .form-grid { display: grid; gap: 14px 16px; }
+  .col-1 { grid-template-columns: 1fr; }
+  .col-2 { grid-template-columns: 1fr 1fr; }
+  .col-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .col-span-full { grid-column: 1 / -1; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 11px; font-weight: 500; color: #596173; }
+  .field input, .field select, .field textarea { background: #f7f7fc; border: 1px solid #dee3ed; border-radius: 8px; padding: 9px 12px; font-size: 13px; color: #1a1c24; font-family: inherit; outline: none; transition: border-color 0.15s; width: 100%; }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: #2959de; background: #fff; }
+  .field textarea { resize: vertical; min-height: 84px; line-height: 1.5; font-size: 12px; }
+  .field select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath fill='%2399a1b2' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 28px; cursor: pointer; }
+
+  /* Destination field */
+  .destination-field { background: #f7f7fc; border: 1px solid #dee3ed; border-radius: 8px; padding: 9px 12px; display: flex; align-items: center; gap: 6px; }
+  .destination-text { font-size: 13px; color: #1a1c24; flex: 1; }
+  .add-destination { font-size: 12px; font-weight: 500; color: #2959de; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+
+  /* Date fields with icon */
+  .date-field-wrap { position: relative; }
+  .date-field-wrap input { padding-right: 32px; }
+  .date-icon { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 13px; pointer-events: none; }
+
+  /* Two-column card row */
+  .card-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  @media (max-width: 900px) { .card-row { grid-template-columns: 1fr; } }
+
+  /* Attendees boxes */
+  .attendee-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .attendee-box { border-radius: 10px; padding: 12px 16px; position: relative; }
+  .attendee-box.client { background: #e0ebff; }
+  .attendee-box.internal { background: #dbf7f2; }
+  .attendee-box-header { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .attendee-box-icon { font-size: 16px; }
+  .attendee-box-label { font-size: 11px; font-weight: 500; }
+  .client .attendee-box-label { color: #2959de; }
+  .internal .attendee-box-label { color: #0fb89c; }
+  .attendee-count { font-size: 28px; font-weight: 700; line-height: 1; margin: 4px 0 2px; }
+  .client .attendee-count { color: #2959de; }
+  .internal .attendee-count { color: #0fb89c; }
+  .attendee-desc { font-size: 10px; }
+  .client .attendee-desc { color: #2959de; }
+  .internal .attendee-desc { color: #0fb89c; }
+  .attendee-edit { position: absolute; top: 12px; right: 12px; font-size: 11px; font-weight: 500; cursor: pointer; background: none; border: none; }
+  .client .attendee-edit { color: #2959de; }
+  .internal .attendee-edit { color: #0fb89c; }
+  .total-delegation { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px solid #dee3ed; margin-bottom: 12px; }
+  .total-label { font-size: 12px; font-weight: 600; color: #1a1c24; }
+  .total-value { font-size: 12px; font-weight: 700; color: #2959de; }
+
+  /* Budget per person */
+  .budget-per-person { background: #e0ebff; border-radius: 8px; padding: 9px 16px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .bpp-label { font-size: 12px; font-weight: 500; color: #2959de; }
+  .bpp-value { font-size: 13px; font-weight: 700; color: #2959de; }
+
+  /* Info sharing card */
+  .info-card-header { background: #def7fc; border-radius: 12px 12px 0 0; margin: -20px -20px 0; padding: 12px 20px 14px; border-bottom: 4px solid #0fa6bf; margin-bottom: 16px; display: flex; align-items: flex-start; gap: 10px; }
+  .info-card-title { font-size: 14px; font-weight: 600; color: #1a1c24; line-height: 1.3; }
+  .info-card-sub { font-size: 10px; color: #596173; margin-top: 2px; }
+  .checkbox-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; margin-bottom: 12px; }
+  .checkbox-item { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .checkbox-item input[type="checkbox"] { display: none; }
+  .checkbox-box { width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid #dee3ed; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #fff; transition: all 0.15s; }
+  .checkbox-box.checked { background: #0fa6bf; border-color: #0fa6bf; }
+  .checkbox-label { font-size: 12px; color: #1a1c24; }
+  .confidentiality-row { display: flex; align-items: center; gap: 8px; background: #f7f7fc; border: 1px solid #dee3ed; border-radius: 8px; padding: 8px 12px; }
+  .confidentiality-text { font-size: 12px; color: #1a1c24; flex: 1; }
+  .toggle { width: 36px; height: 20px; background: #0fa6bf; border-radius: 10px; display: flex; align-items: center; padding: 2px 4px; cursor: pointer; justify-content: flex-end; flex-shrink: 0; }
+  .toggle-label { font-size: 10px; font-weight: 700; color: #fff; }
+  .divider { height: 1px; background: #dee3ed; margin: 12px 0; }
+
+  /* Action bar */
+  .action-bar { position: fixed; bottom: 0; left: 240px; right: 0; background: #fff; height: 72px; display: flex; align-items: center; padding: 0 28px; box-shadow: 0 -2px 10px rgba(0,0,0,0.06); gap: 12px; z-index: 100; }
+  .btn { border-radius: 8px; font-size: 13px; font-family: inherit; cursor: pointer; padding: 0 20px; height: 40px; display: flex; align-items: center; gap: 6px; transition: all 0.15s; border: none; }
+  .btn-outline { background: #fff; border: 1.5px solid #dee3ed; color: #596173; font-weight: 500; }
+  .btn-outline:hover { border-color: #b0b8cc; }
+  .btn-discard { background: #fff; border: 1.5px solid #dee3ed; color: #ed3838; font-weight: 500; }
+  .btn-discard:hover { background: #fff5f5; }
+  .btn-primary { background: #2959de; color: #fff; font-weight: 600; padding: 0 24px; min-width: 190px; justify-content: center; }
+  .btn-primary:hover { background: #1e47c8; }
+  .action-bar-center { flex: 1; text-align: center; }
+  .step-info { font-size: 12px; font-weight: 600; color: #596173; }
+  .step-info-sub { font-size: 11px; color: #99a1b2; margin-top: 2px; }
+  .required-note { font-size: 11px; color: #99a1b2; }
+  .action-bar-right { margin-left: auto; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState } = React;
+
+const AVATAR_URL = "https://www.figma.com/api/mcp/asset/bf6883d0-38e4-481d-af21-984e8109d125";
+
+const STEPS = [
+  { n: 1, label: "Client & Trip Details" },
+  { n: 2, label: "Participants" },
+  { n: 3, label: "Budget" },
+  { n: 4, label: "Documents" },
+  { n: 5, label: "Review & Submit" },
+];
+
+const NAV_ITEMS = [
+  { icon: "⊞", label: "Dashboard" },
+  { icon: "✈", label: "Trip Requests", active: true },
+  { icon: "📋", label: "My Trips" },
+  { icon: "📊", label: "Reports" },
+  { icon: "👥", label: "Team" },
+  { icon: "⚙", label: "Settings" },
+];
+
+function Sidebar() {
+  return (
+    <aside className="sidebar">
+      <div className="sidebar-header">
+        <div className="sidebar-avatar" style={{ width: 36, height: 36, fontSize: 11, flexShrink: 0 }}>AN</div>
+        <div className="sidebar-brand">
+          <span className="sidebar-brand-name">EduTrips</span>
+          <span className="sidebar-brand-sub">Trip Coordination</span>
+        </div>
+      </div>
+      <nav className="sidebar-nav">
+        {NAV_ITEMS.map(item => (
+          <div key={item.label} className={`nav-item${item.active ? " active" : ""}`}>
+            <span className="nav-icon">{item.icon}</span>
+            <span className="nav-label">{item.label}</span>
+          </div>
+        ))}
+      </nav>
+      <div className="sidebar-footer">
+        <div className="sidebar-avatar">AN</div>
+        <div>
+          <div className="sidebar-user-name">Adrianne Nixon</div>
+          <div className="sidebar-user-role">Trip Coordinator</div>
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+function StepBar({ current }) {
+  return (
+    <div className="stepbar">
+      {STEPS.map((step, i) => (
+        <div className="step-row" key={step.n}>
+          {i > 0 && <div className="step-connector" />}
+          <div className="step-item">
+            <div className={`step-circle ${step.n === current ? "active" : "inactive"}`}>{step.n}</div>
+            <div className={`step-label ${step.n === current ? "active" : "inactive"}`}>{step.label}</div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Field({ label, children, span }) {
+  return (
+    <div className={`field${span === "full" ? " col-span-full" : ""}`}>
+      <label>{label}</label>
+      {children}
+    </div>
+  );
+}
+
+function CheckboxItem({ label, checked, onChange }) {
+  return (
+    <label className="checkbox-item">
+      <input type="checkbox" checked={checked} onChange={onChange} />
+      <div className={`checkbox-box${checked ? " checked" : ""}`}>{checked ? "✓" : ""}</div>
+      <span className="checkbox-label">{label}</span>
+    </label>
+  );
+}
+
+function App() {
+  const [form, setForm] = useState({
+    clientName: "Pacific Horizon Enterprises",
+    contactPerson: "Marcus Tan",
+    industry: "Clean Energy & Sustainability",
+    clientCountry: "Singapore",
+    website: "pacifichorizon.sg",
+    accountManager: "Sarah Chen",
+    background: "Pacific Horizon Enterprises is a Singapore-based clean energy conglomerate with operations across Southeast Asia. They are exploring strategic expansion into the European renewable energy market and wish to send a senior leadership delegation to visit key counterparts, research institutions, and potential joint-venture partners in Germany and the Netherlands.",
+    destinations: "Berlin, Germany  &  Amsterdam, Netherlands",
+    departureDate: "14 Sep 2026",
+    returnDate: "26 Sep 2026",
+    days: "13",
+    flexibility: "±3 days",
+    tripType: "Leadership Study Tour",
+    clientAttendees: 12,
+    internalAttendees: 4,
+    clientRoles: "CEO, CFO, CTO, VP Strategy, Board Members (+7)",
+    currency: "SGD",
+    budget: "185,000",
+    budgetFlexibility: "±10%",
+    paymentStructure: "50% upfront, 50% on return",
+    specificRequests: "Business-class flights, 5-star hotel accommodation only. Private vehicles for all ground transfers. Preference for sustainable / eco-certified venues where possible.",
+    shareCompanyOverview: true,
+    shareBusinessObjectives: true,
+    shareAttendeeNames: true,
+    shareStrategicInterest: true,
+    shareFinancials: false,
+    shareIP: false,
+    confidentiality: "NDA Required before sharing any materials",
+    ndaRequired: true,
+    additionalInstructions: "Client requests that no press releases or public announcements be made regarding the visit without prior written approval from their Communications Director.",
+  });
+
+  const set = (key) => (e) => setForm(f => ({ ...f, [key]: e.target.value }));
+  const toggle = (key) => () => setForm(f => ({ ...f, [key]: !f[key] }));
+
+  const totalPeople = form.clientAttendees + form.internalAttendees;
+  const budgetPerPerson = form.budget
+    ? `S$ ${Math.round(parseFloat(form.budget.replace(/,/g, "")) / totalPeople).toLocaleString()}`
+    : "—";
+
+  return (
+    <div className="layout">
+      <Sidebar />
+      <div className="main">
+        {/* Top Bar */}
+        <div className="topbar">
+          <div className="topbar-left">
+            <div className="topbar-title">New Study Trip Request</div>
+            <div className="topbar-breadcrumb">Dashboard  /  Trip Requests  /  New Request</div>
+          </div>
+          <div className="topbar-right">
+            <div className="draft-badge"><span className="draft-dot">●</span> Draft</div>
+            <button className="icon-btn">🔔</button>
+            <div className="user-avatar">AN</div>
+          </div>
+        </div>
+
+        {/* Step Bar */}
+        <StepBar current={1} />
+
+        {/* Scrollable content */}
+        <div className="scroll-area">
+
+          {/* Card: Client & Company Information */}
+          <div className="card">
+            <div className="card-title">
+              Client &amp; Company Information
+              <span className="required-badge">Required</span>
+            </div>
+            <div className="form-grid col-3">
+              <Field label="Client / Company Name">
+                <input value={form.clientName} onChange={set("clientName")} />
+              </Field>
+              <Field label="Primary Contact Person">
+                <input value={form.contactPerson} onChange={set("contactPerson")} />
+              </Field>
+              <Field label="Industry / Sector">
+                <select value={form.industry} onChange={set("industry")}>
+                  <option>Clean Energy &amp; Sustainability</option>
+                  <option>Technology</option>
+                  <option>Finance</option>
+                  <option>Healthcare</option>
+                  <option>Education</option>
+                  <option>Manufacturing</option>
+                </select>
+              </Field>
+              <Field label="Client Country">
+                <select value={form.clientCountry} onChange={set("clientCountry")}>
+                  <option>Singapore</option>
+                  <option>Malaysia</option>
+                  <option>Indonesia</option>
+                  <option>Thailand</option>
+                  <option>Vietnam</option>
+                  <option>Philippines</option>
+                  <option>Japan</option>
+                  <option>South Korea</option>
+                  <option>China</option>
+                </select>
+              </Field>
+              <Field label="Company Website">
+                <input value={form.website} onChange={set("website")} />
+              </Field>
+              <Field label="Internal Account Manager">
+                <select value={form.accountManager} onChange={set("accountManager")}>
+                  <option>Sarah Chen</option>
+                  <option>James Lim</option>
+                  <option>Amanda Koh</option>
+                  <option>Kevin Teo</option>
+                </select>
+              </Field>
+              <Field label="Company Background &amp; Context" span="full">
+                <textarea value={form.background} onChange={set("background")} rows={4} />
+              </Field>
+            </div>
+          </div>
+
+          {/* Trip Details + Attendees */}
+          <div className="card-row">
+            {/* Card: Trip Details */}
+            <div className="card" style={{ marginBottom: 0 }}>
+              <div className="card-title">Trip Details</div>
+              <div className="form-grid col-1" style={{ marginBottom: 14 }}>
+                <Field label="Requested Destination(s)">
+                  <div className="destination-field">
+                    <span>📍</span>
+                    <span className="destination-text">{form.destinations}</span>
+                    <span className="add-destination">+ Add destination</span>
+                  </div>
+                </Field>
+              </div>
+              <div className="form-grid col-3" style={{ marginBottom: 14 }}>
+                <Field label="Departure Date">
+                  <div className="date-field-wrap">
+                    <input value={form.departureDate} onChange={set("departureDate")} />
+                    <span className="date-icon">📅</span>
+                  </div>
+                </Field>
+                <Field label="Return Date">
+                  <div className="date-field-wrap">
+                    <input value={form.returnDate} onChange={set("returnDate")} />
+                    <span className="date-icon">📅</span>
+                  </div>
+                </Field>
+                <Field label="Number of Days">
+                  <input value={form.days} onChange={set("days")} />
+                </Field>
+              </div>
+              <div className="form-grid col-2">
+                <Field label="Flexibility">
+                  <select value={form.flexibility} onChange={set("flexibility")}>
+                    <option>±3 days</option>
+                    <option>±1 day</option>
+                    <option>±5 days</option>
+                    <option>Fixed dates</option>
+                  </select>
+                </Field>
+                <Field label="Trip Type">
+                  <select value={form.tripType} onChange={set("tripType")}>
+                    <option>Leadership Study Tour</option>
+                    <option>Executive Delegation</option>
+                    <option>Technical Visit</option>
+                    <option>Cultural Exchange</option>
+                  </select>
+                </Field>
+              </div>
+            </div>
+
+            {/* Card: Attendees */}
+            <div className="card" style={{ marginBottom: 0 }}>
+              <div className="card-title">Attendees</div>
+              <div className="attendee-boxes">
+                <div className="attendee-box client">
+                  <button className="attendee-edit">Edit</button>
+                  <div className="attendee-box-header">
+                    <span className="attendee-box-icon">👥</span>
+                    <span className="attendee-box-label">Client Attendees</span>
+                  </div>
+                  <div className="attendee-count">{form.clientAttendees}</div>
+                  <div className="attendee-desc">Senior leadership</div>
+                </div>
+                <div className="attendee-box internal">
+                  <button className="attendee-edit">Edit</button>
+                  <div className="attendee-box-header">
+                    <span className="attendee-box-icon">🏢</span>
+                    <span className="attendee-box-label">Internal Attendees</span>
+                  </div>
+                  <div className="attendee-count">{form.internalAttendees}</div>
+                  <div className="attendee-desc">Coordinators / Guides</div>
+                </div>
+              </div>
+              <div className="total-delegation">
+                <span className="total-label">Total Delegation</span>
+                <span className="total-value">{totalPeople} people</span>
+              </div>
+              <Field label="Client Roles">
+                <input value={form.clientRoles} onChange={set("clientRoles")} />
+              </Field>
+            </div>
+          </div>
+
+          <div style={{ height: 16 }} />
+
+          {/* Budget + Information Sharing */}
+          <div className="card-row">
+            {/* Card: Budget */}
+            <div className="card" style={{ marginBottom: 0 }}>
+              <div className="card-title">Budget</div>
+              <div className="form-grid col-2" style={{ marginBottom: 14 }}>
+                <Field label="Currency">
+                  <select value={form.currency} onChange={set("currency")} style={{ maxWidth: 90 }}>
+                    <option>SGD</option>
+                    <option>USD</option>
+                    <option>EUR</option>
+                    <option>GBP</option>
+                  </select>
+                </Field>
+                <Field label="Total Approved Budget">
+                  <input value={form.budget} onChange={set("budget")} placeholder="e.g. 185,000" />
+                </Field>
+              </div>
+              <div className="budget-per-person">
+                <span className="bpp-label">Budget per person</span>
+                <span className="bpp-value">{budgetPerPerson}</span>
+              </div>
+              <div className="form-grid col-2" style={{ marginBottom: 14 }}>
+                <Field label="Budget Flexibility">
+                  <select value={form.budgetFlexibility} onChange={set("budgetFlexibility")}>
+                    <option>±10%</option>
+                    <option>±5%</option>
+                    <option>±15%</option>
+                    <option>Fixed</option>
+                  </select>
+                </Field>
+                <Field label="Payment Structure">
+                  <select value={form.paymentStructure} onChange={set("paymentStructure")}>
+                    <option>50% upfront, 50% on return</option>
+                    <option>100% upfront</option>
+                    <option>30% deposit, 70% on completion</option>
+                    <option>Monthly installments</option>
+                  </select>
+                </Field>
+              </div>
+              <Field label="Specific Requests &amp; Preferences">
+                <textarea value={form.specificRequests} onChange={set("specificRequests")} rows={3} />
+              </Field>
+            </div>
+
+            {/* Card: Information Sharing */}
+            <div className="card" style={{ marginBottom: 0 }}>
+              <div className="info-card-header">
+                <span style={{ fontSize: 20 }}>🤝</span>
+                <div>
+                  <div className="info-card-title">Information Sharing with Destination Counterparts</div>
+                  <div className="info-card-sub">What the client is willing to disclose to hosts &amp; partners in-country</div>
+                </div>
+              </div>
+              <p style={{ fontSize: 11, color: "#596173", marginBottom: 10 }}>
+                Select the types of information the client authorises sharing with their counterparts prior to and during the trip:
+              </p>
+              <div className="checkbox-grid">
+                <CheckboxItem label="Company Overview &amp; Corporate Profile" checked={form.shareCompanyOverview} onChange={toggle("shareCompanyOverview")} />
+                <CheckboxItem label="Areas of Strategic Interest" checked={form.shareStrategicInterest} onChange={toggle("shareStrategicInterest")} />
+                <CheckboxItem label="High-level Business Objectives" checked={form.shareBusinessObjectives} onChange={toggle("shareBusinessObjectives")} />
+                <CheckboxItem label="Financial Details or Capacity" checked={form.shareFinancials} onChange={toggle("shareFinancials")} />
+                <CheckboxItem label="Names &amp; Titles of Attendees" checked={form.shareAttendeeNames} onChange={toggle("shareAttendeeNames")} />
+                <CheckboxItem label="Proprietary Technology / IP" checked={form.shareIP} onChange={toggle("shareIP")} />
+              </div>
+              <div className="divider" />
+              <Field label="Confidentiality Level">
+                <div className="confidentiality-row">
+                  <span className="confidentiality-text">{form.confidentiality}</span>
+                  <div className="toggle" onClick={toggle("ndaRequired")}>
+                    <span className="toggle-label">{form.ndaRequired ? "ON" : "OFF"}</span>
+                  </div>
+                </div>
+              </Field>
+              <div style={{ height: 10 }} />
+              <Field label="Additional Sharing Instructions">
+                <textarea value={form.additionalInstructions} onChange={set("additionalInstructions")} rows={3} />
+              </Field>
+            </div>
+          </div>
+
+        </div>
+
+        {/* Action Bar */}
+        <div className="action-bar">
+          <button className="btn btn-outline">💾&nbsp; Save Draft</button>
+          <button className="btn btn-discard">Discard</button>
+          <span className="required-note">* All required fields must be completed before proceeding</span>
+          <div className="action-bar-center">
+            <div className="step-info">Step 1 of 5</div>
+            <div className="step-info-sub">Client &amp; Trip Details</div>
+          </div>
+          <div className="action-bar-right">
+            <button className="btn btn-primary">Next: Participants →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
